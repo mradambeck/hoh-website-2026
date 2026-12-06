@@ -29,6 +29,15 @@
         history.replaceState(null, "", window.location.pathname + window.location.search);
       })();
     </script>
-    <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+    <!-- Pinned to an exact version with an integrity hash: this page holds
+         a GitHub token with write access, so a changed CDN file must fail
+         to load rather than run. To upgrade, bump the version and
+         regenerate the hash:
+         curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A -->
+    <script
+      src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"
+      integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>

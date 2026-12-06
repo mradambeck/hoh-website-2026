@@ -16,6 +16,27 @@ const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token";
 const STATE_COOKIE = "decap_oauth_state";
 
+// Fixed here, never taken from the request: whoever starts the flow
+// can't ask for more access. The site repo is public, so public_repo is
+// all Decap needs to read and commit content.
+const OAUTH_SCOPE = "public_repo";
+
+// The callback page carries an access token, so it must not be framed,
+// cached, or leak its URL in a Referer. The inline script and style are
+// the page's own; nothing else may load.
+const HTML_HEADERS = {
+  "Content-Type": "text/html",
+  "Content-Security-Policy":
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  "X-Frame-Options": "DENY",
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+};
+
+function htmlResponse(body, { status = 200, headers = {} } = {}) {
+  return new Response(body, { status, headers: { ...HTML_HEADERS, ...headers } });
+}
+
 function randomState() {
   return crypto.randomUUID();
 }
@@ -141,7 +162,6 @@ function htmlMessagePage({ success, provider, token, error, siteOrigin }) {
 
 async function handleAuth(url, env) {
   const provider = url.searchParams.get("provider") || "github";
-  const scope = url.searchParams.get("scope") || "repo,user";
   const siteOrigin = siteOriginFromId(url.searchParams.get("site_id"));
   const state = randomState();
 
@@ -151,7 +171,7 @@ async function handleAuth(url, env) {
     "redirect_uri",
     `${url.origin}/callback`,
   );
-  authorizeUrl.searchParams.set("scope", scope);
+  authorizeUrl.searchParams.set("scope", OAUTH_SCOPE);
   authorizeUrl.searchParams.set("state", state);
 
   const headers = new Headers({ Location: authorizeUrl.toString() });
@@ -173,40 +193,49 @@ async function handleCallback(request, url, env) {
   const cookieState = getCookie(request, STATE_COOKIE);
 
   if (!code || !state || state !== cookieState) {
-    return new Response(
+    return htmlResponse(
       htmlMessagePage({
         success: false,
         provider,
         error: "Invalid or missing OAuth state",
       }),
-      { headers: { "Content-Type": "text/html" }, status: 400 },
+      { status: 400 },
     );
   }
 
-  const tokenRes = await fetch(GITHUB_TOKEN_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      client_id: env.GITHUB_CLIENT_ID,
-      client_secret: env.GITHUB_CLIENT_SECRET,
-      code,
-      redirect_uri: `${url.origin}/callback`,
-    }),
-  });
-
-  const tokenBody = await tokenRes.json();
+  let tokenRes;
+  let tokenBody;
+  try {
+    tokenRes = await fetch(GITHUB_TOKEN_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        client_id: env.GITHUB_CLIENT_ID,
+        client_secret: env.GITHUB_CLIENT_SECRET,
+        code,
+        redirect_uri: `${url.origin}/callback`,
+      }),
+    });
+    tokenBody = await tokenRes.json();
+  } catch {
+    // GitHub unreachable, or an outage page instead of JSON.
+    return htmlResponse(
+      htmlMessagePage({ success: false, provider, error: "Token exchange failed" }),
+      { status: 502 },
+    );
+  }
 
   if (!tokenRes.ok || tokenBody.error || !tokenBody.access_token) {
-    return new Response(
+    return htmlResponse(
       htmlMessagePage({
         success: false,
         provider,
         error: tokenBody.error_description || "Token exchange failed",
       }),
-      { headers: { "Content-Type": "text/html" }, status: 400 },
+      { status: 400 },
     );
   }
 
@@ -215,7 +244,7 @@ async function handleCallback(request, url, env) {
     ? siteCookie
     : ALLOWED_SITE_ORIGINS[0];
 
-  return new Response(
+  return htmlResponse(
     htmlMessagePage({
       success: true,
       provider,
@@ -224,7 +253,6 @@ async function handleCallback(request, url, env) {
     }),
     {
       headers: {
-        "Content-Type": "text/html",
         "Set-Cookie": `${STATE_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Max-Age=0; Path=/`,
       },
     },

@@ -43,7 +43,7 @@ describe("GET /auth", () => {
     expect(location.searchParams.get("redirect_uri")).toBe(
       "https://oauth.example.com/callback",
     );
-    expect(location.searchParams.get("scope")).toBe("repo,user");
+    expect(location.searchParams.get("scope")).toBe("public_repo");
     expect(location.searchParams.get("state")).toBe("fixed-state");
 
     const setCookie = res.headers.get("Set-Cookie");
@@ -53,13 +53,13 @@ describe("GET /auth", () => {
     expect(setCookie).toContain("SameSite=Lax");
   });
 
-  it("honors a custom scope query param", async () => {
+  it("ignores a scope query param so callers can't widen access", async () => {
     const res = await worker.fetch(
-      new Request("https://oauth.example.com/auth?scope=repo"),
+      new Request("https://oauth.example.com/auth?scope=repo,user,delete_repo"),
       env,
     );
     const location = new URL(res.headers.get("Location"));
-    expect(location.searchParams.get("scope")).toBe("repo");
+    expect(location.searchParams.get("scope")).toBe("public_repo");
   });
 });
 
@@ -151,5 +151,55 @@ describe("GET /callback", () => {
 
     expect(res.status).toBe(400);
     expect(body).toContain("Token exchange failed");
+  });
+
+  it("returns an error page when GitHub replies with non-JSON", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("<html>Bad gateway</html>", { status: 502 })),
+    );
+
+    const res = await worker.fetch(callbackRequest(), env);
+    const body = await res.text();
+
+    expect(res.status).toBe(502);
+    expect(body).toContain("error:");
+    expect(body).toContain("Token exchange failed");
+  });
+
+  it("returns an error page when GitHub can't be reached", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("network down")));
+
+    const res = await worker.fetch(callbackRequest(), env);
+    const body = await res.text();
+
+    expect(res.status).toBe(502);
+    expect(body).toContain("Token exchange failed");
+  });
+});
+
+describe("callback page headers", () => {
+  it("locks down the page that carries the token", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ access_token: "gho_test_token" }), { status: 200 }),
+      ),
+    );
+
+    const res = await worker.fetch(callbackRequest(), env);
+
+    const csp = res.headers.get("Content-Security-Policy");
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
+  });
+
+  it("sends the same headers on error pages", async () => {
+    const res = await worker.fetch(callbackRequest({ code: null }), env);
+    expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 });
