@@ -7,6 +7,9 @@ backend:
   # See oauth-worker/ — deploy it, then point base_url at its URL.
   base_url: https://hoh-decap-oauth.mr-adambeck.workers.dev
   auth_endpoint: auth
+  # Matches the scope the OAuth worker enforces (oauth-worker/src/index.js).
+  # The repo is public, so full "repo" access isn't needed.
+  auth_scope: public_repo
 
 # When running on localhost with `npm run cms` (decap-server) active in
 # another terminal, Decap automatically uses that local proxy instead of
