@@ -30,3 +30,6 @@ oauth-worker/.dev.vars
 
 # Wrangler local state (includes account details)
 .wrangler/
+
+# Vite dependency cache
+.vite/

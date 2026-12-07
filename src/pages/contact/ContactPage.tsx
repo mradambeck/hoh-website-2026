@@ -6,7 +6,7 @@ const ContactPage = () => (
     <title>Contact & Mailing List | Houses of Heaven</title>
     <div className={styles.contactPage}>
       <section className={styles.content}>
-        <h2 className={styles.header}>CONTACT</h2>
+        <h1 className={styles.header}>CONTACT</h1>
         <EmailSignupForm className={styles.emailSignupForm} />
 
         <div className={styles.booking}>

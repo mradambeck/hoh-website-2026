@@ -11,7 +11,7 @@ const MusicPage = () => (
     <title>Music & Releases | Houses of Heaven</title>
 
     <section className={styles.musicPage}>
-      <h2 className={styles.header}>MUSIC</h2>
+      <h1 className={styles.header}>MUSIC</h1>
       <div className={styles.content}>
         {/* Within/Without */}
         <MusicLinks

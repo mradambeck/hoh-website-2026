@@ -22,7 +22,7 @@ function Nav() {
   return (
     <nav className={styles.nav}>
       <div className={styles.header}>
-        <h1 className={styles.logoHeading}>
+        <div className={styles.logoHeading}>
           <NavLink
             to="/"
             aria-label="Houses of Heaven"
@@ -34,7 +34,7 @@ function Nav() {
               className={`${styles.logo} ${!isHome ? styles.logoVisible : ""}`}
             />
           </NavLink>
-        </h1>
+        </div>
         <button
           type="button"
           className={styles.toggle}
