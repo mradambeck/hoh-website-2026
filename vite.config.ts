@@ -21,6 +21,10 @@ function rewriteAdminIndex(): Plugin {
   };
 }
 
+// Only needed while GitHub Pages still serves the site; on Cloudflare,
+// worker/index.ts handles unmatched paths and 404.html goes unused.
+// Remove this plugin once DNS has moved.
+//
 // GitHub Pages is a static host: it only returns index.html for the exact
 // root request, so direct hits on client-side routes (e.g. /live) 404.
 // GitHub Pages serves 404.html's content for any unmatched path without
@@ -58,6 +62,6 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.ts?(x)", "*.test.ts"],
+    include: ["src/**/*.test.ts?(x)", "worker/**/*.test.ts", "*.test.ts"],
   },
 });
