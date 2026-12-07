@@ -1,9 +1,10 @@
 name: Deploy to Cloudflare
 
-# Runs alongside the GitHub Pages deploy until housesofheaven.com's DNS
-# moves to Cloudflare; then deploy.yml can be deleted. Skipped until the
-# repo variable CLOUDFLARE_ACCOUNT_ID and secret CLOUDFLARE_API_TOKEN
-# (Workers Scripts: Edit) are set in Settings > Secrets and variables.
+# Deploys housesofheaven.com and www on every push to main, after CI.
+# Needs the repo variable CLOUDFLARE_ACCOUNT_ID and secret
+# CLOUDFLARE_API_TOKEN (Workers Scripts: Edit, plus Workers Routes: Edit
+# and DNS: Edit on the housesofheaven.com zone for the custom domains).
+# Skipped while CLOUDFLARE_ACCOUNT_ID is unset.
 on:
   push:
     branches: [main]

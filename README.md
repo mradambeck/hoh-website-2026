@@ -1,7 +1,7 @@
 # Houses of Heaven
 
-Band website. Vite + React + TypeScript, deployed to GitHub Pages via
-GitHub Actions, with Decap CMS for managing tour dates.
+Band website. Vite + React + TypeScript, served by a Cloudflare Worker
+and deployed by GitHub Actions, with Decap CMS for managing tour dates.
 
 Live at [housesofheaven.com](https://housesofheaven.com).
 
@@ -12,11 +12,12 @@ Live at [housesofheaven.com](https://housesofheaven.com).
 - **Decap CMS** (`/admin`) — git-based CMS for the `shows` collection.
   Content is written to `content/shows/*.json`, which the app reads at
   build time via `import.meta.glob` (see [src/lib/shows.ts](src/lib/shows.ts)).
-- **GitHub Actions** (`.github/workflows/deploy.yml`) — builds and deploys
-  to GitHub Pages on every push to `main`, using `actions/deploy-pages`
-  (not the `gh-pages` branch approach).
+- **Cloudflare Worker** (`worker/`, `wrangler.jsonc`) — serves the built
+  app as static assets, with a 200 for real routes and a 404 for
+  everything else. `.github/workflows/deploy-cloudflare.yml` deploys it
+  on every push to `main` after CI passes.
 - **Cloudflare Worker** (`oauth-worker/`) — OAuth proxy for Decap's GitHub
-  login. GitHub Pages can't hold a client secret, so this small Worker
+  login. A static site can't hold a client secret, so this small Worker
   does the auth handshake instead.
 - **Email signup** — client-side form posting directly to Kit (formerly
   ConvertKit)'s public "inline form" subscription endpoint (no API key —
@@ -62,17 +63,13 @@ backend:
   base_url: https://<your-worker-subdomain>.workers.dev
 ```
 
-### 2. Enable GitHub Pages (Actions source)
-
-Repo Settings → Pages → Source → **GitHub Actions**.
-
-### 3. Point the email form at your Kit form
+### 2. Point the email form at your Kit form
 
 `src/lib/emailProvider.ts`'s `FORM_ID` needs to match an actual "inline"
 form in your Kit account (Landing Pages & Forms). No API key or secret
 needed — this endpoint is public and form-scoped by design.
 
-### 4. Give Decap write access
+### 3. Give Decap write access
 
 Anyone editing shows via `/admin` needs GitHub push access to this repo
 (Decap commits directly via the GitHub API using their OAuth token).
@@ -94,14 +91,8 @@ the OAuth worker above is deployed. Each show is one file:
 
 ## Hosting on Cloudflare
 
-The site is moving from GitHub Pages to a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.ts`). The Worker serves the app with a 200 for real routes and a 404 for everything else; GitHub Pages returned 404 for every route except `/`, which kept them out of search results.
+The `hoh-website` Worker serves housesofheaven.com and www.housesofheaven.com as custom domains (`routes` in `wrangler.jsonc`). Their DNS records are managed by the Worker, so don't add A/AAAA/CNAME records for either name by hand. The zone's DNS is on Cloudflare; keep the TXT records there.
 
 Local check against the real runtime: `npm run build && npx wrangler dev`.
 
-Cutover steps:
-
-1. Add the repo variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit). `deploy-cloudflare.yml` then deploys on every push to main, after CI passes.
-2. Check the site at `hoh-website.<account>.workers.dev`.
-3. Add housesofheaven.com to Cloudflare and switch the nameservers at Network Solutions to the two Cloudflare gives you. Recreate any email (MX/TXT) records first.
-4. Uncomment the `routes` block in `wrangler.jsonc` and deploy.
-5. Delete `deploy.yml`, `public/CNAME` and the `spaFallback404` plugin in `vite.config.ts`, and turn off GitHub Pages in the repo settings.
+Deploys need the repo variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, plus Workers Routes: Edit and DNS: Edit on the housesofheaven.com zone).
