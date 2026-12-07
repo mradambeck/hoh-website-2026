@@ -1,6 +1,6 @@
 /**
  * Decap CMS "github" backend needs an OAuth handshake to happen somewhere
- * with a client secret, which a static GitHub Pages site can't hold. This
+ * with a client secret, which the static site can't hold. This
  * Worker is that somewhere: it redirects to GitHub's authorize screen,
  * exchanges the resulting code for a token, and hands the token back to
  * the Decap admin UI via the postMessage protocol Decap expects.

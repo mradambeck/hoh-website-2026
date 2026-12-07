@@ -1,7 +1,7 @@
 name: CI
 
-# Runs on pull requests, and is called by deploy.yml so nothing reaches
-# GitHub Pages without passing. Decap CMS commits straight to main, so the
+# Runs on pull requests, and is called by deploy-cloudflare.yml so nothing
+# reaches the site without passing. Decap CMS commits straight to main, so the
 # deploy gate is the one that matters most.
 on:
   pull_request:
