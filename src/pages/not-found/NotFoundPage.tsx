@@ -7,7 +7,7 @@ const NotFoundPage = () => (
     <meta name="robots" content="noindex" />
     <div className={styles.notFoundPage}>
       <section className={styles.content}>
-        <h2 className={styles.code}>404</h2>
+        <h1 className={styles.code}>404</h1>
         <p className={styles.message}>This page was not found.</p>
         <Link to="/" className={styles.homeLink}>
           Back to home

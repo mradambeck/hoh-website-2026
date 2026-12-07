@@ -8,7 +8,7 @@ const VideoPage = () => (
 
     <section className={styles.video}>
       <div className={styles.pageWrapper}>
-        <h2 className={styles.header}>VIDEO</h2>
+        <h1 className={styles.header}>VIDEO</h1>
         <YoutubeEmbed
           id="asq1oe2I4Lo"
           title="Houses of Heaven, 'Deserve' feat. Ms. Boan"
