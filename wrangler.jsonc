@@ -11,11 +11,11 @@
     "not_found_handling": "none",
     "html_handling": "auto-trailing-slash"
   },
-  // Until housesofheaven.com's DNS moves to Cloudflare, the site is
-  // reachable at hoh-website.<account>.workers.dev. After the move, add:
-  //   "routes": [
-  //     { "pattern": "housesofheaven.com", "custom_domain": true },
-  //     { "pattern": "www.housesofheaven.com", "custom_domain": true }
-  //   ]
+  // Custom domains: wrangler deploy creates their DNS records, and fails
+  // if another A/AAAA/CNAME record already holds either name.
+  "routes": [
+    { "pattern": "housesofheaven.com", "custom_domain": true },
+    { "pattern": "www.housesofheaven.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }
