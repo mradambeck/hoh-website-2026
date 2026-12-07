@@ -91,3 +91,17 @@ the OAuth worker above is deployed. Each show is one file:
   "soldOut": false
 }
 ```
+
+## Hosting on Cloudflare
+
+The site is moving from GitHub Pages to a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.ts`). The Worker serves the app with a 200 for real routes and a 404 for everything else; GitHub Pages returned 404 for every route except `/`, which kept them out of search results.
+
+Local check against the real runtime: `npm run build && npx wrangler dev`.
+
+Cutover steps:
+
+1. Add the repo variable `CLOUDFLARE_ACCOUNT_ID` and secret `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit). `deploy-cloudflare.yml` then deploys on every push to main, after CI passes.
+2. Check the site at `hoh-website.<account>.workers.dev`.
+3. Add housesofheaven.com to Cloudflare and switch the nameservers at Network Solutions to the two Cloudflare gives you. Recreate any email (MX/TXT) records first.
+4. Uncomment the `routes` block in `wrangler.jsonc` and deploy.
+5. Delete `deploy.yml`, `public/CNAME` and the `spaFallback404` plugin in `vite.config.ts`, and turn off GitHub Pages in the repo settings.

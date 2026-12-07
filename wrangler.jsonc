@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hoh-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Files in dist/ are served directly; everything else goes to the
+    // Worker, which picks the status code (see worker/index.ts).
+    "not_found_handling": "none",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Until housesofheaven.com's DNS moves to Cloudflare, the site is
+  // reachable at hoh-website.<account>.workers.dev. After the move, add:
+  //   "routes": [
+  //     { "pattern": "housesofheaven.com", "custom_domain": true },
+  //     { "pattern": "www.housesofheaven.com", "custom_domain": true }
+  //   ]
+  "observability": { "enabled": true }
+}
