@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router";
 import { MotionConfig } from "motion/react";
 import Nav from "./components/nav/Nav";
 import Footer from "./components/footer/Footer";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useIsMobile } from "@hooks/useIsMobile";
 import SocialLinks from "@components/social-links/SocialLinks";

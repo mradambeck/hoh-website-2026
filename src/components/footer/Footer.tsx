@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 
 import EmailSignupForm from "@components/email-signup-form/EmailSignupForm";
 import SocialLinks from "@components/social-links/SocialLinks";
