@@ -38,7 +38,8 @@ const YoutubeEmbed = ({ id, title, className }: Props) => {
         transition={{ duration: 0.6, ease: "easeInOut" }}
         width="560"
         height="315"
-        src={`https://www.youtube.com/embed/${id}?si=c31uJ-uvde9Z9EaM`}
+        src={`https://www.youtube-nocookie.com/embed/${id}`}
+        loading="lazy"
         title={title}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerPolicy="strict-origin-when-cross-origin"

@@ -12,7 +12,7 @@ function LivePage() {
       <title>Live & Tour Dates | Houses of Heaven</title>
       <div className={styles.livePage}>
         <section className={styles.content}>
-          <h2 className={styles.header}>LIVE</h2>
+          <h1 className={styles.header}>LIVE</h1>
           {shows.length === 0 ? (
             <p className={styles.noShows}>
               No upcoming shows are currently announced.

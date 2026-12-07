@@ -46,7 +46,15 @@ function News() {
             variants={itemVariants}
           >
             {item.image && (
-              <img className={styles.image} src={item.image} alt={item.title} />
+              <img
+                className={styles.image}
+                src={item.image}
+                alt=""
+                width={240}
+                height={240}
+                loading="lazy"
+                decoding="async"
+              />
             )}
             <div className={styles.body}>
               <h3 className={styles.title}>{item.title}</h3>
